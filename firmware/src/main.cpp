@@ -1,12 +1,29 @@
 #include <Arduino.h>
 #include <Servo.h>
 
-// pins
+// servo pins
 #define BASE 6
 #define SHOULDER 5
 #define ELBOW 4
 #define WRIST 3
 #define GRIPPER 2
+
+// button pins
+#define HOME_ALL 11
+#define RECORD 10
+#define PLAY 9
+
+// joystick pins
+// right
+#define XR A3
+#define YR A4
+#define SWR A5
+// left
+#define XL A6
+#define YL A7
+// correction
+#define XC 128 
+#define YC 128 
 
 // homing
 #define BASE_HOME 90
@@ -34,35 +51,39 @@ int b, s, e, w, g;
 // home in setup
 void setup()
 {
+    // attach servos, update current positions and home servos
     base.attach(BASE);
     b = BASE_HOME;
     base.write(b);
     delay(200);
-
     shoulder.attach(SHOULDER);
     s = SHOULDER_HOME;
     shoulder.write(s);
     delay(200);
-
     elbow.attach(ELBOW);
     e = ELBOW_HOME;
     elbow.write(e);
     delay(200);
-
     wrist.attach(WRIST);
     w = WRIST_HOME;
     wrist.write(w);
     delay(200);
-
     gripper.attach(GRIPPER);
     g = GRIPPER_OPEN;
     gripper.write(g);
     delay(200);
+
+    // buttons
+    pinMode(HOME_ALL, INPUT);
+    pinMode(RECORD, INPUT);
+    pinMode(PLAY, INPUT);
 }
 
 void loop()
 {
-    test_sequence();
+    if (digitalRead(PLAY)) {
+        test_sequence();
+    }
 }
 
 void write(int svo, int target)
