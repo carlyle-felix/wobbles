@@ -1,128 +1,96 @@
 #include <Arduino.h>
 #include <Servo.h>
 
-// servo pins
-#define BASE 6
-#define SHOULDER 5
-#define ELBOW 4
-#define WRIST 3
-#define GRIPPER 2
-
 // button pins
-#define HOME_ALL 11
-#define RECORD 10
-#define PLAY 9
-
-// joystick pins
-// right
-#define XR A3
-#define YR A4
-#define SWR A5
-// left
-#define XL A6
-#define YL A7
-// correction
-#define XC 128 
-#define YC 128 
-
-// homing
-#define BASE_HOME 90
-#define SHOULDER_HOME 0
-#define ELBOW_HOME 90
-#define WRIST_HOME 0
-#define GRIPPER_OPEN 60
-#define GRIPPER_CLOSED 105
-
-// servos
-Servo base;
-Servo shoulder;
-Servo elbow;
-Servo wrist;
-Servo gripper;
+#define BUTTON 9
 
 // prototypes
 void rotate(int svo, int *cur, int deg);
+void homeAll(void);
 void write(int svo, int target);
-void test_sequence(void);
+void testSequence(void);
 
-// current positions of servos
-int b, s, e, w, g;
+// servos 
+Servo baseServo;
+Servo shoulderServo;
+Servo elbowServo;
+Servo wristServo;
+Servo gripperServo;
 
-// home in setup
+typedef struct {
+    int pin;
+    int homePos;
+    int minPos;
+    int maxPos;
+    int curPos;
+} Joint;
+
+Joint base = {6, 90, 0, 180, 90};
+Joint shoulder = {5, 0, 0, 180, 0};
+Joint elbow = {4, 90, 0, 180, 90};
+Joint wrist = {3, 0, 0, 180, 0};
+Joint gripper = {2, 60, 0, 45, 60};
+
 void setup()
 {
-    // attach servos, update current positions and home servos
-    base.attach(BASE);
-    b = BASE_HOME;
-    base.write(b);
-    delay(200);
-    shoulder.attach(SHOULDER);
-    s = SHOULDER_HOME;
-    shoulder.write(s);
-    delay(200);
-    elbow.attach(ELBOW);
-    e = ELBOW_HOME;
-    elbow.write(e);
-    delay(200);
-    wrist.attach(WRIST);
-    w = WRIST_HOME;
-    wrist.write(w);
-    delay(200);
-    gripper.attach(GRIPPER);
-    g = GRIPPER_OPEN;
-    gripper.write(g);
+    // base setup
+    baseServo.attach(base.pin);
+    baseServo.write(base.homePos);
     delay(200);
 
-    // buttons
-    pinMode(HOME_ALL, INPUT);
-    pinMode(RECORD, INPUT);
-    pinMode(PLAY, INPUT);
+    // shoulder setup
+    shoulderServo.attach(shoulder.pin);
+    shoulderServo.write(shoulder.homePos);
+    delay(200);
+
+    // elbow setup
+    elbowServo.attach(elbow.pin);
+    elbowServo.write(elbow.homePos);
+    delay(200);
+
+    // wrist setup
+    wristServo.attach(wrist.pin);
+    wristServo.write(wrist.homePos);
+    delay(200);
+
+    // gripper setup
+    gripperServo.attach(gripper.pin);
+    gripperServo.write(gripper.homePos);
+    delay(200);
+
+    // button
+    pinMode(BUTTON, INPUT);
 }
 
 void loop()
 {
-    if (digitalRead(PLAY)) {
-        test_sequence();
+    if (digitalRead(BUTTON)) {
+        testSequence();
     }
 }
 
 void write(int svo, int target)
 {
-    switch (svo)
-    {
-    case 2:
-        gripper.write(target);
-        break;
-    case 3:
-        wrist.write(target);
-        break;
-    case 4:
-        elbow.write(target);
-        break;
-    case 5:
-        shoulder.write(target);
-        break;
-    case 6:
-        base.write(target);
-        break;
+    switch (svo) {
+    case 2: gripperServo.write(target);     break;
+    case 3: wristServo.write(target);       break;
+    case 4: elbowServo.write(target);       break;
+    case 5: shoulderServo.write(target);    break;
+    case 6: baseServo.write(target);        break;
     }
 }
 
 void rotate(int svo, int *cur, int deg)
 {
-    if (*cur < deg)
-    {
-        while (*cur < deg)
-        {
+    if (*cur < deg) {
+        while (*cur < deg) {
             ++(*cur);
             write(svo, *cur);
             delay(20);
         }
     }
-    else
-    {
-        while (*cur > deg)
-        {
+    else {
+        while (*cur > deg) {
             --(*cur);
             write(svo, *cur);
             delay(20);
@@ -130,30 +98,44 @@ void rotate(int svo, int *cur, int deg)
     }
 }
 
-void test_sequence(void)
+void homeAll(void)
 {
-    rotate(BASE, &b, 135);
-    rotate(SHOULDER, &s, 90);
-    rotate(WRIST, &w, 45);
-    rotate(ELBOW, &e, 60);
-    rotate(SHOULDER, &s, 165);
-    rotate(GRIPPER, &g, GRIPPER_CLOSED);
-    rotate(SHOULDER, &s, 150);
+    rotate(base.pin, &base.curPos, base.homePos);
+    delay(200);
+    rotate(shoulder.pin, &shoulder.curPos, shoulder.homePos);
+    delay(200);
+    rotate(elbow.pin, &elbow.curPos, elbow.homePos);
+    delay(200);
+    rotate(wrist.pin, &wrist.curPos, wrist.homePos);
+    delay(200);
+    rotate(gripper.pin, &gripper.curPos, gripper.homePos);
+    delay(200);
+}
 
-    rotate(ELBOW, &e, ELBOW_HOME);
-    rotate(SHOULDER, &s, SHOULDER_HOME);
-    rotate(WRIST, &w, WRIST_HOME);
+void testSequence(void)
+{
+    rotate(base.pin, &base.curPos, 135);
+    rotate(shoulder.pin, &shoulder.curPos, 90);
+    rotate(wrist.pin, &wrist.curPos, 45);
+    rotate(elbow.pin, &elbow.curPos, 60);
+    rotate(shoulder.pin, &shoulder.curPos, 165);
+    rotate(gripper.pin, &gripper.curPos, gripper.maxPos);
+    rotate(shoulder.pin, &shoulder.curPos, 150);
 
-    rotate(BASE, &b, 45);
-    rotate(SHOULDER, &s, 90);
-    rotate(WRIST, &w, 45);
-    rotate(ELBOW, &e, 60);
-    rotate(SHOULDER, &s, 165);
-    rotate(GRIPPER, &g, GRIPPER_OPEN);
-    rotate(SHOULDER, &s, 150);
+    rotate(elbow.pin, &elbow.curPos, elbow.homePos);
+    rotate(shoulder.pin, &shoulder.curPos, shoulder.homePos);
+    rotate(wrist.pin, &wrist.curPos, wrist.homePos);
 
-    rotate(ELBOW, &e, ELBOW_HOME);
-    rotate(SHOULDER, &s, SHOULDER_HOME);
-    rotate(WRIST, &w, WRIST_HOME);
-    rotate(BASE, &b, BASE_HOME);
+    rotate(base.pin, &base.curPos, 45);
+    rotate(shoulder.pin, &shoulder.curPos, 90);
+    rotate(wrist.pin, &wrist.curPos, 45);
+    rotate(elbow.pin, &elbow.curPos, 60);
+    rotate(shoulder.pin, &shoulder.curPos, 165);
+    rotate(gripper.pin, &gripper.curPos, gripper.minPos);
+    rotate(shoulder.pin, &shoulder.curPos, 150);
+
+    rotate(elbow.pin, &elbow.curPos, elbow.homePos);
+    rotate(shoulder.pin, &shoulder.curPos, shoulder.homePos);
+    rotate(wrist.pin, &wrist.curPos, wrist.homePos);
+    rotate(base.pin, &base.curPos, base.homePos);
 }
