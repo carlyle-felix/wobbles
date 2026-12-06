@@ -29,7 +29,7 @@ Joint base = {6, 90, 0, 180, 90};
 Joint shoulder = {5, 0, 0, 180, 0};
 Joint elbow = {4, 90, 0, 180, 90};
 Joint wrist = {3, 0, 0, 180, 0};
-Joint gripper = {2, 60, 0, 45, 60};
+Joint gripper = {2, 5, 5, 70, 0};
 
 void setup()
 {
@@ -118,9 +118,9 @@ void testSequence(void)
     rotate(shoulder.pin, &shoulder.curPos, 90);
     rotate(wrist.pin, &wrist.curPos, 45);
     rotate(elbow.pin, &elbow.curPos, 60);
-    rotate(shoulder.pin, &shoulder.curPos, 165);
+    rotate(shoulder.pin, &shoulder.curPos, 145);
     rotate(gripper.pin, &gripper.curPos, gripper.maxPos);
-    rotate(shoulder.pin, &shoulder.curPos, 150);
+    rotate(shoulder.pin, &shoulder.curPos, 90);
 
     rotate(elbow.pin, &elbow.curPos, elbow.homePos);
     rotate(shoulder.pin, &shoulder.curPos, shoulder.homePos);
@@ -130,9 +130,9 @@ void testSequence(void)
     rotate(shoulder.pin, &shoulder.curPos, 90);
     rotate(wrist.pin, &wrist.curPos, 45);
     rotate(elbow.pin, &elbow.curPos, 60);
-    rotate(shoulder.pin, &shoulder.curPos, 165);
+    rotate(shoulder.pin, &shoulder.curPos, 145);
     rotate(gripper.pin, &gripper.curPos, gripper.minPos);
-    rotate(shoulder.pin, &shoulder.curPos, 150);
+    rotate(shoulder.pin, &shoulder.curPos, 90);
 
     rotate(elbow.pin, &elbow.curPos, elbow.homePos);
     rotate(shoulder.pin, &shoulder.curPos, shoulder.homePos);
